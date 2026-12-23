@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111321">
+<meta name="description" content="自分だけの冒険とミッション管理を楽しむオフラインRPGタスクアプリ">
+<link rel="manifest" href="manifest.webmanifest">
+<title>CHRONICLE — 勇者の旅路</title>
+<style>
+:root{--bg:#101321;--panel:#1a2034;--panel2:#222b43;--line:#46516c;--gold:#f4c66a;--cyan:#72d9db;--red:#e96e78;--text:#f4f0df;--muted:#a5aec1;--green:#8bd6a1;--shadow:#070912}
+*{box-sizing:border-box}html{background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#34405e 0%,#171c30 42%,#0d1020 100%);padding:0 0 env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.app{max-width:1040px;margin:auto;padding:12px 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 14px}.brand{font-size:14px;letter-spacing:.2em;color:var(--gold);font-weight:900}.subbrand{font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.12em}.save-state{font-size:10px;color:var(--green);border:1px solid #476b5b;padding:6px 8px;background:#14271f}
+.hero{position:relative;overflow:hidden;border:1px solid #65708a;background:linear-gradient(180deg,#303b5c 0%,#1e2945 56%,#182034 57%,#141a2b 100%);box-shadow:0 8px 0 #080b15,0 16px 36px #0007;border-radius:5px}
+.scene-head{display:flex;justify-content:space-between;align-items:flex-start;padding:13px 14px 0;position:relative;z-index:2}.region{font-size:11px;color:#d6d9e7;letter-spacing:.12em}.region strong{display:block;color:var(--gold);font-size:15px;margin-top:5px}.weather{font-size:10px;color:#d5d8e4;text-align:right}
+.scene{height:250px;position:relative;overflow:hidden;image-rendering:pixelated}.stars{position:absolute;inset:0;background-image:radial-gradient(#e8e6d4 1px,transparent 1.5px),radial-gradient(#9daacb 1px,transparent 1.5px);background-size:47px 41px,71px 63px;background-position:3px 7px,20px 12px;opacity:.55}.moon{position:absolute;right:15%;top:34px;width:38px;height:38px;border-radius:50%;background:#f2d99b;box-shadow:0 0 28px #f2d99b77}.mountain{position:absolute;bottom:60px;width:0;height:0;border-left:130px solid transparent;border-right:130px solid transparent;border-bottom:135px solid #293653;filter:drop-shadow(8px 8px 0 #1b2941)}.m1{left:-30px}.m2{right:-40px;border-bottom-color:#33425f;transform:scale(.8)}.ground{position:absolute;bottom:0;left:-5%;width:110%;height:76px;background:repeating-linear-gradient(90deg,#354b43 0 24px,#30463e 24px 48px);border-top:5px solid #6d8060;transform:perspective(180px) rotateX(8deg);transform-origin:top}
+.path{position:absolute;bottom:0;left:34%;width:34%;height:78px;background:repeating-linear-gradient(90deg,#78664d 0 22px,#6c5b45 22px 44px);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);opacity:.9}
+.actor{position:absolute;bottom:49px;left:42%;width:110px;height:150px;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(8px 9px 0 #080b15aa);animation:stride .42s steps(2,end) infinite;z-index:2}
+.actor.attack{animation:slash .42s steps(2,end)}.enemy{position:absolute;bottom:51px;right:17%;width:105px;height:120px;image-rendering:pixelated;filter:drop-shadow(7px 8px 0 #080b15aa);z-index:2;animation:enemyFloat 1.8s ease-in-out infinite}
+@keyframes stride{0%,100%{transform:translateX(-50%) translateY(0) scaleX(1)}50%{transform:translateX(-50%) translateY(-4px) scaleX(.98)}}
+@keyframes slash{0%{transform:translateX(-50%) rotate(0) scale(1)}35%{transform:translateX(18%) rotate(18deg) scale(1.1)}70%{transform:translateX(5%) rotate(-12deg) scale(1.06)}100%{transform:translateX(-50%) rotate(0) scale(1)}}
+@keyframes enemyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}.flash.hit{animation:flash .24s ease-out}@keyframes flash{0%{opacity:.8}100%{opacity:0}}
+.shake{animation:shake .25s linear}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.float-damage{position:absolute;right:18%;top:55px;color:#ffdf85;font-weight:900;font-size:22px;text-shadow:2px 2px #5c1d26;z-index:6;animation:damage .9s ease-out forwards}@keyframes damage{0%{opacity:0;transform:translateY(12px) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translateY(-42px) scale(1.2)}}
+.scene-foot{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:end;z-index:4;font-size:10px;color:#e0e5ee;text-shadow:1px 2px #101321}.enemy-name{font-size:12px;color:#fff;font-weight:900}.hp{height:7px;background:#111827;border:1px solid #69748a;margin-top:5px;width:120px}.hp>i{display:block;height:100%;background:linear-gradient(90deg,#e65e6b,#f3a16b);width:100%;transition:width .25s}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:#131a2a;border-top:1px solid #56617a}.level-block{display:flex;align-items:center;gap:12px}.lv{font-size:42px;line-height:.9;font-weight:1000;color:var(--gold);text-shadow:3px 3px #674d26}.lv small{display:block;font-size:9px;letter-spacing:.18em;color:#c6c9d5;margin-top:7px;text-shadow:none}.stat-lines{flex:1;font-size:10px;color:var(--muted);line-height:1.8}.stat-lines b{color:var(--text)}.xpbar{height:7px;background:#080d18;border:1px solid #59647a;margin-top:4px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#d6a84e,#ffe39a);width:0}.boss-tag{font-size:9px;color:#ffbd8e;letter-spacing:.12em}.boss-tag strong{display:block;font-size:14px;margin-top:4px;color:#ffdbad}
+.tabs{display:flex;gap:6px;margin:16px 0 12px;overflow-x:auto;padding-bottom:3px}.tab{flex:1;min-width:82px;border:1px solid var(--line);background:#1b2338;padding:10px 8px;font-size:11px;color:var(--muted);border-radius:3px}.tab.active{color:#171a24;background:var(--gold);border-color:#ffe3a1;font-weight:900}
+.panel{border:1px solid var(--line);background:linear-gradient(180deg,#202940,#171e31);padding:14px;margin-bottom:12px;box-shadow:0 4px 0 #080b14;border-radius:4px}.panel-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--gold);letter-spacing:.12em;margin-bottom:12px}.panel-title small{color:var(--muted);font-size:9px;letter-spacing:0}
+.date-row{display:flex;align-items:center;gap:8px;justify-content:space-between}.date-row button,.small-btn{background:#2b3853;border:1px solid #53617d;padding:8px 10px;font-size:11px}.date-current{font-size:14px;font-weight:900;color:var(--text);text-align:center}.date-current small{display:block;font-size:9px;color:var(--muted);margin-top:4px}
+.task-form{display:grid;grid-template-columns:1fr auto;gap:7px}.field{width:100%;background:#11182a;border:1px solid #4c5873;color:var(--text);padding:11px 10px;border-radius:2px;min-width:0}.primary{background:linear-gradient(#f4d080,#d69e49);color:#24202a;border:1px solid #ffe6a5;font-weight:900;padding:10px 14px;box-shadow:0 3px 0 #77552d}.secondary{background:#2c3852;border:1px solid #53617d;padding:9px 10px;color:#e7eaf2}.task-list{display:grid;gap:7px;margin-top:12px}.task{display:grid;grid-template-columns:25px 1fr auto;gap:9px;align-items:center;padding:10px;background:#151d30;border:1px solid #3d4963}.task.done{opacity:.58}.task.done .task-name{text-decoration:line-through;color:#a4b3ad}.task input{width:19px;height:19px;accent-color:#e7bd65}.task-name{font-size:12px;overflow-wrap:anywhere}.task-meta{font-size:9px;color:var(--muted);margin-top:4px}.task-actions{display:flex;gap:4px}.task-actions button{font-size:9px;padding:5px 6px;background:#27324a;border:1px solid #4a5872}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mini{background:#151d30;border:1px solid #3d4963;padding:11px}.mini strong{display:block;color:var(--gold);font-size:20px;margin-top:5px}.mini span{font-size:9px;color:var(--muted)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.day{min-height:39px;background:#151d30;border:1px solid #3c4862;color:#dfe5f2;font-size:11px}.day.selected{background:#d9ae5d;color:#171a24;border-color:#ffe5a2;font-weight:900}.day.has:after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:#83d5aa;margin:2px auto 0}.day.muted{opacity:.3}.weekhead{text-align:center;font-size:9px;color:var(--muted);padding:4px}
+.template-list,.codex-list{display:grid;gap:6px}.template{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px;background:#151d30;border:1px solid #3d4963;font-size:11px}
+.gear{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gear button{background:#151d30;border:1px solid #4a5872;padding:10px;text-align:left;font-size:10px}.gear button.equipped{border-color:var(--gold);background:#2d2b30}.gear b{display:block;color:var(--gold);margin-bottom:5px}.muted{color:var(--muted);font-size:10px;line-height:1.7}.notice{padding:9px;border-left:3px solid var(--cyan);background:#18283a;font-size:10px;color:#cbd8e6;margin-top:8px}
+.hidden{display:none!important}.empty{padding:22px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed #46516c}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;background:#f0ce83;color:#191c27;padding:10px 16px;box-shadow:0 4px 0 #77552d;font-size:11px;font-weight:900;max-width:90%;text-align:center}
+dialog{background:#1d2740;color:var(--text);border:1px solid #7a88a5;max-width:440px;width:calc(100% - 30px);padding:18px;box-shadow:0 10px 50px #000b}dialog::backdrop{background:#050711bb}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.footer{text-align:center;color:#77839b;font-size:9px;padding:18px 4px;line-height:1.8}
+@media(min-width:760px){.app{padding-top:20px}.scene{height:300px}.actor{left:44%;transform:translateX(-50%) scale(1.12);transform-origin:bottom}.enemy{right:23%;transform:scale(1.1);transform-origin:bottom}.main-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;align-items:start}.main-grid .panel{margin-bottom:12px}.task-panel{grid-row:span 2}}
+@media(max-width:420px){.app{padding-left:9px;padding-right:9px}.scene{height:220px}.actor{left:39%;transform:translateX(-50%) scale(.88);transform-origin:bottom}.enemy{right:8%;transform:scale(.85);transform-origin:bottom}.hero-stats{gap:5px;padding:10px}.lv{font-size:37px}.task-form{grid-template-columns:1fr auto}.panel{padding:11px}.task-actions{flex-direction:column}.date-current{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">CHRONICLE / QUEST LOG</div><div class="subbrand">A SOLO JOURNEY THROUGH YOUR DAYS</div></div><div class="save-state" id="saveState">LOCAL SAVE READY</div></header>
+<section class="hero" id="hero">
+ <div class="scene-head"><div class="region">CURRENT REGION<strong id="regionName">はじまりの草原</strong></div><div class="weather">SOLO ADVENTURE<br><span id="dayLabel">DAY 001</span></div></div>
+ <div class="scene" id="scene">
+  <div class="stars"></div><div class="moon"></div><div class="mountain m1"></div><div class="mountain m2"></div><div class="ground"></div><div class="path"></div>
+  <canvas class="actor" id="heroCanvas" width="64" height="88" aria-label="勇者のドット絵"></canvas>
+  <canvas class="enemy" id="enemyCanvas" width="64" height="72" aria-label="モンスターのドット絵"></canvas>
+  <div class="flash" id="flash"></div>
+  <div class="scene-foot"><div><div class="enemy-name" id="enemyName">苔むすスライム</div><div class="hp"><i id="enemyHp"></i></div></div><div id="enemyCount">ENCOUNTER 001</div></div>
+ </div>
+ <div class="hero-stats">
+  <div class="level-block"><div class="lv" id="level">01<small>HERO LEVEL</small></div><div class="stat-lines"><div>CLASS <b id="className">ビギナー</b></div><div>EXP <b id="xpText">0 / 100</b></div><div class="xpbar"><i id="xpBar"></i></div></div></div>
+  <div class="stat-lines"><div>武器 <b id="weaponName">旅人の剣</b></div><div>防具 <b id="armorName">革の旅装</b></div><div>討伐数 <b id="kills">0</b>　コンボ <b id="combo">0</b></div><div class="boss-tag" id="bossTag">NEXT BOSS<strong>第1門・古代の守護者</strong></div></div>
+ </div>
+</section>
+<nav class="tabs" aria-label="メインメニュー">
+ <button class="tab active" data-tab="quests">ミッション</button><button class="tab" data-tab="calendar">冒険日誌</button><button class="tab" data-tab="growth">育成・装備</button><button class="tab" data-tab="codex">魔物図鑑</button><button class="tab" data-tab="records">実績</button>
+</nav>
+<main>
+<section id="tab-quests">
+ <div class="main-grid">
+  <div class="panel task-panel">
+   <div class="panel-title">DAILY QUESTS <small>ミッションを達成して攻撃</small></div>
+   <div class="date-row"><button id="prevDay" aria-label="前の日">◀</button><div class="date-current" id="dateCurrent">----</div><button id="nextDay" aria-label="次の日">▶</button></div>
+   <div class="muted" style="margin-top:9px">チェックを入れると勇者が攻撃します。誤操作はチェックを外すか、ミッションを削除すると戦闘結果も巻き戻ります。</div>
+   <div class="task-form" style="margin-top:12px"><input class="field" id="taskInput" maxlength="90" placeholder="新しいミッションを入力"><button class="primary" id="addTask">追加</button></div>
+   <div style="display:flex;gap:7px;margin-top:7px"><button class="secondary" id="multiOpen">複数の日に登録</button><button class="secondary" id="templateToggle">テンプレート</button></div>
+   <div class="task-list" id="taskList"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-title">ENCOUNTER <small>MISSION LINKED BATTLE</small></div>
+   <div class="muted" id="battleText">ミッションを達成して敵にダメージを与えよう。</div>
+   <div class="notice" id="bossNotice">10レベルごとに専用ボスが立ちはだかる。ミッション達成が攻撃になる。</div>
+  </div>
+  <div class="panel hidden" id="templatePanel"><div class="panel-title">QUEST ARCHIVE <small>保存されたテンプレート</small></div><div id="templateList" class="template-list"></div></div>
+ </div>
+</section>
+<section id="tab-calendar" class="hidden">
+ <div class="panel"><div class="panel-title">ADVENTURE CALENDAR <small>過去の日付も選択可能</small></div><div class="date-row"><button id="prevMonth">◀</button><div class="date-current" id="monthTitle">----</div><button id="nextMonth">▶</button></div><div class="calendar" id="calendar" style="margin-top:12px"></div><div class="notice">日付を選ぶと、その日のミッションに移動します。記録のある日は印がつきます。</div></div>
+ <div class="panel"><div class="panel-title">MULTI-DATE QUEST <small>複数日へ同じミッションを登録</small></div><input class="field" id="multiTaskName" placeholder="登録するミッション名" maxlength="90"><div style="display:flex;gap:8px;margin:9px 0"><button class="secondary" id="selectWeekdays">平日を選択</button><button class="secondary" id="clearDates">選択解除</button></div><div class="calendar" id="multiCalendar"></div><button class="primary" id="applyMulti" style="width:100%;margin-top:10px">選択した日に一括登録</button><div class="muted" id="multiCount" style="margin-top:7px">0日選択中</div></div>
+</section>
+<section id="tab-growth" class="hidden">
+ <div class="panel"><div class="panel-title">HERO DEVELOPMENT <small>自分の歩みで姿が変わる</small></div><div class="grid2"><div class="mini"><span>現在の職業</span><strong id="growthClass">ビギナー</strong></div><div class="mini"><span>レベル</span><strong id="growthLevel">01</strong></div></div><p class="muted">職業は条件を自分で満たしたと感じたタイミングで任意に変更できます。昇格するほど衣装・髪型・装飾が豪華になります。</p><div class="gear" id="classChoices"></div></div>
+ <div class="panel"><div class="panel-title">EQUIPMENT <small>装備が勇者の姿に反映</small></div><div class="muted">武器と鎧を選択するとドット絵に反映されます。</div><h4 style="font-size:11px;color:var(--gold)">WEAPONS</h4><div class="gear" id="weapons"></div><h4 style="font-size:11px;color:var(--gold)">ARMOR</h4><div class="gear" id="armors"></div></div>
+ <div class="panel"><div class="panel-title">RELICS & MILESTONES</div><div id="milestones" class="muted"></div></div>
+</section>
+<section id="tab-codex" class="hidden">
+ <div class="panel"><div class="panel-title">BESTIARY <small>300 SPECIES / UNIQUE PIXEL FORMS</small></div><div class="grid2"><div class="mini"><span>発見済み</span><strong id="discovered">0 / 300</strong></div><div class="mini"><span>レア遭遇</span><strong id="rareCount">0</strong></div></div><input id="codexSearch" class="field" placeholder="魔物の名前で検索" style="margin:12px 0"><div id="codexList" class="codex-list"></div></div>
+</section>
+<section id="tab-records" class="hidden">
+ <div class="panel"><div class="panel-title">ADVENTURE RECORDS <small>MONTHLY / YEARLY</small></div><div class="grid2"><div class="mini"><span>今月の達成数</span><strong id="monthDone">0</strong></div><div class="mini"><span>今年の達成数</span><strong id="yearDone">0</strong></div><div class="mini"><span>総達成数</span><strong id="totalDone">0</strong></div><div class="mini"><span>討伐した敵</span><strong id="recordKills">0</strong></div></div><div id="recordDetails" class="notice"></div></div>
+ <div class="panel"><div class="panel-title">ACHIEVEMENTS <small>積み重ねの証</small></div><div id="achievements" class="template-list"></div></div>
+</section>
+</main>
+<div class="footer">CHRONICLE — YOUR JOURNEY, YOUR RULES<br>セーブデータはこのブラウザの端末内に保存されます。ブラウザデータを消去すると失われます。</div>
+</div>
+<dialog id="confirmDialog"><div id="dialogText"></div><div class="dialog-actions"><button class="secondary" id="dialogCancel">戻る</button><button class="primary" id="dialogOk">実行</button></div></dialog>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+(()=> {
+"use strict";
+const $=id=>document.getElementById(id), today=()=>{let d=new Date();return keyDate(d)},keyDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,parseDate=s=>{let [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)},fmt=s=>{let d=parseDate(s);return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）`};
+const prefixes=["苔むす","灰燼の","深森の","月影の","紅蓮の","霧隠れの","古代の","凍てつく","黄昏の","星喰いの","砂塵の","雷鳴の","毒沼の","蒼穹の","忘却の","黒曜の","白銀の","夢喰いの","奈落の","聖域の"];
+const species=["スライム","ゴブリン","コウモリ","オオカミ","クモ","キノコ兵","トカゲ","カラス","サソリ","マンドラゴラ","ガーゴイル","ワーグ","骸骨兵","ミミック","ウィスプ","オーク","ケルピー","グリフォン","ワイバーン","トレント","バジリスク","キマイラ","リッチ","デーモン","ドラゴン"];
+const palettes=[["#7bd8b4","#277d73"],["#d98a65","#854b4b"],["#9c9bd9","#4b4b87"],["#e5c66d","#8e6a35"],["#77a9dc","#385b91"],["#d27b9d","#793c62"],["#a5bf6e","#536b39"],["#a7a7b4","#555b6e"],["#e58b50","#8b482e"],["#70c8cf","#286c82"]];
+const catalog=Array.from({length:300},(_,i)=>{let sp=species[i%species.length],p=prefixes[Math.floor(i/species.length)%prefixes.length],tier=i%37===0?"レア":i%13===0?"強敵":"通常";return {id:i,name:`${p}${sp}${i>=species.length*prefixes.length?`・第${Math.floor(i/250)+2}変異`:""}`,type:sp,tier,colors:palettes[i%palettes.length],shape:i%10,seed:i+17}});
+const bossNames=["古代の守護者","深淵を統べる竜","虚空の審判者","終焉の機械神","星喰らいの王","原初の獣","永劫の魔女","世界樹の影","冥府の皇帝","創世の巨神"];
+const weapons=[{name:"旅人の剣",kind:"sword",color:"#c8d5e2"},{name:"樫の杖",kind:"staff",color:"#a8784b"},{name:"月鋼の大剣",kind:"great",color:"#9fd6e5"},{name:"紅蓮の槍",kind:"spear",color:"#e87855"},{name:"星詠みの双刃",kind:"dual",color:"#d7b8ff"},{name:"竜牙の斧",kind:"axe",color:"#d9a35e"}];
+const armors=[{name:"革の旅装",color:"#9a704d",trim:"#d5b37a"},{name:"鉄の胸当て",color:"#8995a9",trim:"#d8e1ee"},{name:"深森の外套",color:"#467b63",trim:"#9bd0a1"},{name:"蒼晶の鎧",color:"#467fae",trim:"#9de4f0"},{name:"王者の白銀鎧",color:"#d7dce7",trim:"#f5d477"},{name:"黒竜の甲冑",color:"#493e58",trim:"#d77d73"}];
+const classes=[{name:"ビギナー",hair:"#59413b",coat:"#647a9a",trim:"#c2b28d"},{name:"リーダー",hair:"#b56d45",coat:"#3c8c82",trim:"#e2c36d"},{name:"マネージャー",hair:"#d8c18b",coat:"#7755a2",trim:"#f0d88c"},{name:"オーナー",hair:"#e8e4dc",coat:"#9a394e",trim:"#ffe4a0"}];
+const fresh=()=>({version:1,tasks:{},templates:[],xp:0,level:1,kills:0,combo:0,lastCompletedDate:null,encounter:0,enemyHp:3,enemyMax:3,enemyId:0,enemyDefeated:{},discovered:{},rare:0,job:0,weapon:0,armor:0,log:[],bossDamage:{},bossDefeated:{},multiSelected:[],reminders:[],reminderSeen:{},created:Date.now()});
+let state;try{state=JSON.parse(localStorage.getItem("chronicle_save"))||fresh()}catch(e){state=fresh()}
+const save=()=>{try{localStorage.setItem("chronicle_save",JSON.stringify(state));$("saveState").textContent="LOCAL SAVE SAVED";setTimeout(()=>$("saveState").textContent="LOCAL SAVE READY",1100)}catch(e){toast("保存容量が不足しています")}};
+let current=today(),calMonth=parseDate(current),multiMonth=parseDate(current),toastTimer;
+function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),2200)}
+function taskList(){return state.tasks[current]||(state.tasks[current]=[])}
+function xpNeed(l){return 100+(l-1)*25}
+function isBoss(){return state.level>1&&state.level%10===0&&!state.bossDefeated[state.level]}
+function currentEnemy(){if(isBoss())return {name:bossNames[(Math.floor(state.level/10)-1)%bossNames.length],tier:"BOSS",id:900+state.level,colors:["#c66b7a","#572e4b"],shape:9};let e=catalog[state.enemyId%300];return e}
+function logEvent(date,taskId,kind,amount,enemyId){state.log.push({date,taskId,kind,amount,enemyId,at:Date.now()})}
+function recalcCombo(date){let d=parseDate(date),prev=new Date(d);prev.setDate(prev.getDate()-1);let prevKey=keyDate(prev);let prevTasks=state.tasks[prevKey]||[];let hasOpen=prevTasks.some(t=>!t.done);if(hasOpen)state.combo=0;else state.combo=Math.max(0,state.combo);if(state.lastCompletedDate&&state.lastCompletedDate!==prevKey&&state.lastCompletedDate!==date)state.combo=0}
+function attack(task){if(task.done)return;let d=current,prev=new Date(parseDate(d));prev.setDate(prev.getDate()-1);let prevKey=keyDate(prev);if(state.lastCompletedDate&&state.lastCompletedDate!==d&&state.lastCompletedDate!==prevKey)state.combo=0;if((state.tasks[prevKey]||[]).some(t=>!t.done))state.combo=0;state.combo++;state.lastCompletedDate=d;
+ task.done=true;task.doneAt=Date.now();let e=currentEnemy(),damage=1+(state.combo>=3?1:0)+(state.combo>=7?1:0);if(e.tier==="BOSS"){state.bossDamage[state.level]=(state.bossDamage[state.level]||0)+damage;state.enemyHp=Math.max(0,state.enemyHp-damage);logEvent(d,task.id,"boss",damage,e.id)}else{state.enemyHp=Math.max(0,state.enemyHp-damage);logEvent(d,task.id,"enemy",damage,e.id)}
+ state.xp+=25+(state.combo>=3?5:0);while(state.xp>=xpNeed(state.level)){state.xp-=xpNeed(state.level);state.level++;toast("LEVEL UP — LEVEL "+state.level)}
+ state.discovered[e.id]=true;if(e.tier==="レア")state.rare++;
+ if(state.enemyHp<=0){if(e.tier==="BOSS"){state.bossDefeated[state.level]=true;state.kills++;toast("BOSS DEFEATED — "+e.name);state.enemyHp=3;state.enemyMax=3}else{state.enemyDefeated[e.id]=(state.enemyDefeated[e.id]||0)+1;state.kills++;state.encounter++;let next=catalog[(state.enemyId+1+Math.floor(Math.random()*299))%300];state.enemyId=next.id;state.enemyMax=next.tier==="強敵"?5:next.tier==="レア"?7:3;state.enemyHp=state.enemyMax;toast("MONSTER DEFEATED — "+e.name)}}
+ animateAttack();save();render();
+}
+function undoTask(task){if(!task.done)return;let ev=state.log.findLast?state.log.findLast(x=>x.taskId===task.id):[...state.log].reverse().find(x=>x.taskId===task.id);if(ev){state.xp=Math.max(0,state.xp-(25+(state.combo>=3?5:0)));if(ev.kind==="boss"){state.bossDamage[state.level]=Math.max(0,(state.bossDamage[state.level]||0)-ev.amount);state.bossDefeated[state.level]=false}else{let e=catalog.find(x=>x.id===ev.enemyId);if(e){state.enemyId=e.id;state.enemyMax=e.tier==="強敵"?5:e.tier==="レア"?7:3;state.enemyHp=Math.min(state.enemyMax,state.enemyHp+ev.amount)}if(state.enemyDefeated[ev.enemyId])state.enemyDefeated[ev.enemyId]--;state.kills=Math.max(0,state.kills-(state.enemyHp+ev.amount>state.enemyMax?1:0))}
+ state.log=state.log.filter(x=>x.taskId!==task.id)}
+ task.done=false;task.doneAt=null;state.combo=0;state.lastCompletedDate=null;state.level=1;let total=state.xp;while(total>=xpNeed(state.level)){total-=xpNeed(state.level);state.level++}state.xp=total;save();render();toast("ミッション達成を取り消しました")}
+function addTask(name,date=current){name=name.trim();if(!name)return;let arr=state.tasks[date]||(state.tasks[date]=[]);if(arr.some(t=>t.name===name)){toast("同じミッションが登録済みです");return}let t={id:"q"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,done:false,created:Date.now()};arr.push(t);if(!state.templates.includes(name))state.templates.unshift(name);state.templates=state.templates.slice(0,60);save();render();toast("ミッションを追加しました")}
+function removeTask(task){if(task.done)undoTask(task);let arr=taskList();state.tasks[current]=arr.filter(t=>t.id!==task.id);save();render();toast("ミッションを削除しました")}
+function canvasSprite(canvas,hero=true,enemy=null){let c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=false;let px=4;function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x*px,y*px,w*px,h*px)}
+ if(hero){let cl=classes[state.job],ar=armors[state.armor],we=weapons[state.weapon];let skin="#e7b18a",hair=cl.hair,coat=ar.color,trim=ar.trim;
+ // shadow
+ rect(5,20,7,1,"#11182a"); // cape
+ rect(5,10,7,10,cl.coat);rect(6,12,5,8,coat);rect(6,15,5,1,trim);
+ // head / hair / face
+ rect(7,3,5,6,skin);rect(7,2,5,3,hair);rect(6,4,2,3,hair);rect(11,5,1,1,"#252536");rect(8,6,1,1,"#282536");
+ // class decoration
+ if(state.job>=1){rect(7,1,5,1,trim);rect(8,0,3,1,trim)}if(state.job>=2){rect(6,2,1,3,trim);rect(12,2,1,3,trim)}if(state.job>=3){rect(7,0,5,1,"#fff0ba");rect(8,1,3,1,"#dba84f")}
+ // arms
+ rect(5,11,2,5,skin);rect(11,11,2,5,skin);rect(5,15,2,2,trim);rect(11,15,2,2,trim);
+ // legs stride
+ let step=(Math.floor(Date.now()/190)%2);rect(7,19,2,3,"#39445d");rect(10,19,2,3,"#39445d");if(step){rect(6,21,3,1,"#b28a61");rect(10,22,3,1,"#b28a61")}else{rect(7,22,3,1,"#b28a61");rect(10,21,3,1,"#b28a61")}
+ // weapon recognizable
+ let col=we.color;if(we.kind==="staff"){rect(14,5,1,17,col);rect(13,4,3,2,"#a9e7ed");rect(13,3,3,1,"#f4d27c")}else if(we.kind==="spear"){rect(14,2,1,20,"#a77b50");rect(13,1,3,2,col)}else if(we.kind==="axe"){rect(14,6,1,16,"#8e6b4c");rect(12,5,3,4,col);rect(13,4,2,1,"#e7c98a")}else if(we.kind==="dual"){rect(4,7,1,7,col);rect(3,6,1,2,"#fff0c4");rect(14,7,1,7,col)}else{rect(14,6,1,16,"#8e6b4c");rect(13,4,3,5,col);rect(14,3,1,1,"#fff")}
+ }else{let e=enemy||catalog[0],a=e.colors[0],b=e.colors[1],shape=e.shape;let rect2=(x,y,w,h,col)=>rect(x,y,w,h,col);
+ // distinctive silhouettes by family
+ if(shape===0){rect2(4,8,8,8,b);rect2(5,6,6,3,a);rect2(6,9,1,1,"#fff");rect2(10,9,1,1,"#fff");rect2(6,10,1,1,"#182033");rect2(10,10,1,1,"#182033");rect2(7,13,3,1,"#d7eff0")}
+ else if(shape===1){rect2(5,5,7,10,b);rect2(6,3,5,4,a);rect2(4,7,2,5,a);rect2(11,7,2,5,a);rect2(6,8,1,1,"#fff");rect2(10,8,1,1,"#fff");rect2(7,12,3,1,"#f0d9b1")}
+ else if(shape===2){rect2(3,6,4,7,b);rect2(10,6,4,7,b);rect2(6,5,6,10,a);rect2(7,8,1,1,"#fff");rect2(10,8,1,1,"#fff");rect2(8,11,2,1,"#2b2030")}
+ else if(shape===3){rect2(4,7,9,8,b);rect2(5,5,6,4,a);rect2(3,6,3,2,a);rect2(11,5,3,2,a);rect2(6,8,1,1,"#fff");rect2(10,8,1,1,"#fff");rect2(7,11,3,1,"#eee")}
+ else if(shape===4){rect2(5,6,7,9,b);rect2(4,4,2,4,a);rect2(11,4,2,4,a);rect2(4,11,2,3,a);rect2(11,11,2,3,a);rect2(7,8,1,1,"#fff");rect2(10,8,1,1,"#fff")}
+ else if(shape===5){rect2(5,6,7,9,b);rect2(4,4,3,4,a);rect2(10,4,3,4,a);rect2(6,8,1,1,"#fff");rect2(10,8,1,1,"#fff");rect2(7,12,3,1,"#eee")}
+ else if(shape===6){rect2(5,5,7,11,b);rect2(6,3,5,4,a);rect2(4,8,2,5,a);rect2(11,8,2,5,a);rect2(7,8,1,1,"#fff");rect2(10,8,1,1,"#fff")}
+ else if(shape===7){rect2(4,6,9,9,b);rect2(6,3,5,4,a);rect2(3,3,3,5,a);rect2(11,3,3,5,a);rect2(7,8,1,1,"#fff");rect2(10,8,1,1,"#fff")}
+ else if(shape===8){rect2(5,7,7,8,b);rect2(4,5,2,3,a);rect2(11,5,2,3,a);rect2(6,9,1,1,"#fff");rect2(10,9,1,1,"#fff");rect2(7,12,3,1,"#eee")}
+ else{rect2(4,5,9,11,b);rect2(5,3,7,4,a);rect2(3,2,3,5,a);rect2(11,2,3,5,a);rect2(7,8,1,1,"#fff");rect2(10,8,1,1,"#fff");rect2(7,12,3,1,"#f5d7a0")}
+ // glints
+ rect2(5,16,2,1,a);rect2(11,16,2,1,a);
+ }}
+function animateAttack(){let h=$("heroCanvas"),s=$("scene"),f=$("flash");h.classList.remove("attack");void h.offsetWidth;h.classList.add("attack");s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");f.classList.remove("hit");void f.offsetWidth;f.classList.add("hit");let n=document.createElement("div");n.className="float-damage";n.textContent="HIT!";s.append(n);setTimeout(()=>n.remove(),950)}
+function renderHero(){let e=currentEnemy();canvasSprite($("heroCanvas"),true);canvasSprite($("enemyCanvas"),false,e);$("level").innerHTML=String(state.level).padStart(2,"0")+'<small>HERO LEVEL</small>';$("className").textContent=classes[state.job].name;$("growthClass").textContent=classes[state.job].name;$("growthLevel").textContent=String(state.level).padStart(2,"0");$("xpText").textContent=`${state.xp} / ${xpNeed(state.level)}`;$("xpBar").style.width=`${Math.min(100,state.xp/xpNeed(state.level)*100)}%`;$("weaponName").textContent=weapons[state.weapon].name;$("armorName").textContent=armors[state.armor].name;$("kills").textContent=state.kills;$("combo").textContent=state.combo;$("enemyName").textContent=e.name;$("enemyHp").style.width=`${Math.max(0,state.enemyHp/eMax(e)*100)}%`;$("enemyCount").textContent=e.tier==="BOSS"?"BOSS ENCOUNTER":`ENCOUNTER ${String(state.encounter+1).padStart(3,"0")}`;$("regionName").textContent=regionName();$("dayLabel").textContent="DAY "+String(Math.floor((Date.now()-state.created)/86400000)+1).padStart(3,"0");$("bossTag").innerHTML=isBoss()?"BOSS BATTLE<strong>"+e.name+"</strong>":"NEXT BOSS<strong>Lv. "+(Math.ceil(state.level/10)*10)+" / "+bossNames[(Math.ceil(state.level/10)-1)%10]+"</strong>";$("bossNotice").textContent=isBoss()?"ボス戦中。ミッションを達成するたびにボスへダメージ！":`次のボスはレベル${Math.ceil(state.level/10)*10}で出現。現在の敵：${e.name}`;$("battleText").textContent=isBoss()?`ボスHP ${state.enemyHp}。達成ミッションで攻撃を重ねよう。`:`${e.name} が道をふさいでいる。ミッション達成で攻撃。敵HP ${state.enemyHp} / ${state.enemyMax}。`}
+function eMax(e){return e.tier==="BOSS"?3:state.enemyMax}
+function regionName(){return ["はじまりの草原","苔森の回廊","蒼晶の渓谷","灰燼の荒野","月影の古城","星降る高原","深淵の境界","竜骨の大地","終焉の聖域"][Math.min(8,Math.floor((state.level-1)/10))]}
+function renderTasks(){let arr=taskList();$("dateCurrent").innerHTML=fmt(current)+`<small>${arr.filter(t=>t.done).length} / ${arr.length} CLEARED</small>`;$("taskList").innerHTML="";if(!arr.length){$("taskList").innerHTML='<div class="empty">この日のミッションはまだありません。<br>最初のクエストを登録しよう。</div>'}arr.forEach(t=>{let el=document.createElement("div");el.className="task"+(t.done?" done":"");let cb=document.createElement("input");cb.type="checkbox";cb.checked=t.done;cb.setAttribute("aria-label",t.name+"を達成");cb.onchange=()=>{if(cb.checked)attack(t);else undoTask(t)};let body=document.createElement("div"),name=document.createElement("div"),meta=document.createElement("div");name.className="task-name";name.textContent=t.name;meta.className="task-meta";meta.textContent=t.done?"CLEARED — "+new Date(t.doneAt).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}):"OPEN QUEST";body.append(name,meta);let actions=document.createElement("div");actions.className="task-actions";let del=document.createElement("button");del.textContent="削除";del.onclick=()=>ask(`「${t.name}」を削除します。達成済みの場合は獲得経験値・戦闘結果も取り消します。`,()=>removeTask(t));actions.append(del);el.append(cb,body,actions);$("taskList").append(el)})}
+function renderTemplates(){let box=$("templateList");box.innerHTML="";if(!state.templates.length){box.innerHTML='<div class="empty">まだテンプレートがありません。</div>';return}state.templates.forEach(n=>{let r=document.createElement("div");r.className="template";let s=document.createElement("span");s.textContent=n;let b=document.createElement("button");b.className="small-btn";b.textContent="今日に追加";b.onclick=()=>addTask(n);r.append(s,b);box.append(r)})}
+function renderCalendar(){let box=$("calendar");box.innerHTML="";let y=calMonth.getFullYear(),m=calMonth.getMonth();$("monthTitle").textContent=`${y}年 ${m+1}月`;["日","月","火","水","木","金","土"].forEach(w=>{let x=document.createElement("div");x.className="weekhead";x.textContent=w;box.append(x)});let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();for(let i=0;i<first;i++){let x=document.createElement("div");box.append(x)}for(let d=1;d<=days;d++){let k=keyDate(new Date(y,m,d)),b=document.createElement("button");b.className="day"+(k===current?" selected":"")+(state.tasks[k]?.length?" has":"");b.textContent=d;b.onclick=()=>{current=k;showTab("quests");render()};box.append(b)}}
+function renderMultiCalendar(){let box=$("multiCalendar");box.innerHTML="";let y=multiMonth.getFullYear(),m=multiMonth.getMonth();["日","月","火","水","木","金","土"].forEach(w=>{let x=document.createElement("div");x.className="weekhead";x.textContent=w;box.append(x)});let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();for(let i=0;i<first;i++)box.append(document.createElement("div"));for(let d=1;d<=days;d++){let k=keyDate(new Date(y,m,d)),b=document.createElement("button");b.className="day"+(state.multiSelected.includes(k)?" selected":"");b.textContent=d;b.onclick=()=>{state.multiSelected=state.multiSelected.includes(k)?state.multiSelected.filter(x=>x!==k):[...state.multiSelected,k];renderMultiCalendar()};box.append(b)}$("multiCount").textContent=state.multiSelected.length+"日選択中"}
+function renderGrowth(){let cl=$("classChoices");cl.innerHTML="";classes.forEach((c,i)=>{let b=document.createElement("button");b.className=i===state.job?"equipped":"";b.innerHTML=`<b>${c.name}</b>${["旅立ちの装い","仲間を導く外套","戦略家の礼装","覇者の王衣"][i]}`;b.onclick=()=>{state.job=i;save();render();toast(c.name+"に変更しました")};cl.append(b)});function gear(id,arr,key){let box=$(id);box.innerHTML="";arr.forEach((g,i)=>{let b=document.createElement("button");b.className=state[key]===i?"equipped":"";b.innerHTML=`<b>${g.name}</b>${state[key]===i?"装備中":"装備する"}`;b.onclick=()=>{state[key]=i;save();render();toast(g.name+"を装備")};box.append(b)})}gear("weapons",weapons,"weapon");gear("armors",armors,"armor");$("milestones").textContent=`冒険レベル ${state.level}。地域解放：${Math.min(9,Math.floor((state.level-1)/10)+1)} / 9。討伐 ${state.kills}体。発見した魔物 ${Object.keys(state.discovered).length}種。`}
+function renderCodex(){let q=$("codexSearch").value.toLowerCase(),list=$("codexList");list.innerHTML="";let found=0;catalog.filter(e=>e.name.toLowerCase().includes(q)||e.type.toLowerCase().includes(q)).slice(0,80).forEach(e=>{let seen=!!state.discovered[e.id];if(seen)found++;let r=document.createElement("div");r.className="template";let n=document.createElement("span");n.textContent=seen?`${e.name}　[${e.tier}]`:"？？？？　[未発見]";let t=document.createElement("small");t.style.color="#a5aec1";t.textContent=seen?e.type:"未遭遇";r.append(n,t);list.append(r)});$("discovered").textContent=Object.keys(state.discovered).length+" / 300";$("rareCount").textContent=state.rare;if(!list.children.length)list.innerHTML='<div class="empty">該当する魔物はいません。</div>'}
+function renderRecords(){let now=new Date(),month=keyDate(now).slice(0,7),year=String(now.getFullYear());let done=Object.entries(state.tasks).flatMap(([d,a])=>a.filter(t=>t.done).map(t=>({date:d,t})));$("monthDone").textContent=done.filter(x=>x.date.startsWith(month)).length;$("yearDone").textContent=done.filter(x=>x.date.startsWith(year)).length;$("totalDone").textContent=done.length;$("recordKills").textContent=state.kills;$("recordDetails").textContent=`今月の冒険：${month} ／ 年間の冒険：${year}年。ミッションを積み重ねるほど記録が育ちます。`;let a=[["初めての一歩",done.length>=1],["小さな習慣",done.length>=10],["継続の旅人",done.length>=50],["百の誓い",done.length>=100],["魔物ハンター",state.kills>=10],["図鑑収集家",Object.keys(state.discovered).length>=30],["レアとの遭遇",state.rare>=1],["大ボス撃破",Object.keys(state.bossDefeated).length>=1]];$("achievements").innerHTML="";a.forEach(([n,ok])=>{let d=document.createElement("div");d.className="template";d.innerHTML=`<span>${n}</span><b style="color:${ok?"#8bd6a1":"#8792a8"}">${ok?"UNLOCKED":"LOCKED"}</b>`;$("achievements").append(d)})}
+function render(){renderHero();renderTasks();renderTemplates();renderCalendar();renderMultiCalendar();renderGrowth();renderCodex();renderRecords()}
+function showTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));["quests","calendar","growth","codex","records"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==name));}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function ask(msg,fn){$("dialogText").textContent=msg;let d=$("confirmDialog");d.showModal();$("dialogOk").onclick=()=>{d.close();fn()};$("dialogCancel").onclick=()=>d.close()}
+$("addTask").onclick=()=>{addTask($("taskInput").value);$("taskInput").value=""};$("taskInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addTask").click()});
+$("prevDay").onclick=()=>{let d=parseDate(current);d.setDate(d.getDate()-1);current=keyDate(d);render()};$("nextDay").onclick=()=>{let d=parseDate(current);d.setDate(d.getDate()+1);current=keyDate(d);render()};
+$("templateToggle").onclick=()=>{$("templatePanel").classList.toggle("hidden")};$("multiOpen").onclick=()=>showTab("calendar");
+$("prevMonth").onclick=()=>{calMonth.setMonth(calMonth.getMonth()-1);renderCalendar()};$("nextMonth").onclick=()=>{calMonth.setMonth(calMonth.getMonth()+1);renderCalendar()};
+$("selectWeekdays").onclick=()=>{let y=multiMonth.getFullYear(),m=multiMonth.getMonth(),n=new Date(y,m+1,0).getDate();for(let d=1;d<=n;d++){let day=new Date(y,m,d).getDay(),k=keyDate(new Date(y,m,d));if(day>=1&&day<=5&&!state.multiSelected.includes(k))state.multiSelected.push(k)}renderMultiCalendar()};
+$("clearDates").onclick=()=>{state.multiSelected=[];renderMultiCalendar()};$("applyMulti").onclick=()=>{let name=$("multiTaskName").value.trim();if(!name){toast("ミッション名を入力してください");return}if(!state.multiSelected.length){toast("日付を選択してください");return}let count=0;state.multiSelected.forEach(d=>{let a=state.tasks[d]||(state.tasks[d]=[]);if(!a.some(t=>t.name===name)){a.push({id:"q"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,done:false,created:Date.now()});count++}});if(!state.templates.includes(name))state.templates.unshift(name);state.multiSelected=[];$("multiTaskName").value="";save();render();toast(count+"件の日付に登録しました")};
+$("codexSearch").oninput=renderCodex;
+$("prevMonth").setAttribute("aria-label","前の月");$("nextMonth").setAttribute("aria-label","次の月");
+// In-app reminders only: they run while this page remains open.
+function reminderTick(){let now=new Date(),day=keyDate(now),hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");(state.reminders||[]).forEach(r=>{let k=day+"_"+r.id+"_"+hm;if(r.time===hm&&!state.reminderSeen[k]){state.reminderSeen[k]=true;toast("REMINDER — "+r.name);}})}
+// lightweight reminder controls: task name + reminder time on long press / prompt.
+$("taskList").addEventListener("contextmenu",e=>{let el=e.target.closest(".task");if(!el)return;e.preventDefault();let index=[...$("taskList").children].indexOf(el),t=taskList()[index];if(!t)return;let time=prompt("アプリ起動中に表示するリマインダー時刻（HH:MM）",t.reminder||"09:00");if(time===null)return;if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)){toast("時刻はHH:MMで入力してください");return}t.reminder=time;state.reminders=state.reminders.filter(x=>x.taskId!==t.id);state.reminders.push({id:t.id,name:t.name,time,taskId:t.id});save();toast("リマインダーを設定しました")});
+setInterval(reminderTick,15000);
+render();
+})();
+</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>\n</body></html>
